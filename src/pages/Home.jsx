@@ -35,12 +35,12 @@ export default function Home() {
           {banners.map((b) => { const img = <img src={b.image_url} alt={b.title || 'Offer'} className="aspect-[16/7] w-full rounded-lg object-cover" />; return b.link?.startsWith('/') ? <Link key={b.id} to={b.link}>{img}</Link> : <div key={b.id}>{img}</div> })}
         </section>)}
 
-      <section className="wrap mt-14">
-        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-3">
+      <section className="wrap mt-10 sm:mt-14">
+        <div className="mx-auto grid max-w-6xl grid-cols-3 gap-2 sm:gap-4">
           {tiles.map(([n, c, img]) => (
             <Link key={c} to={`/shop?cat=${c}`} className="group relative aspect-[4/5] overflow-hidden rounded-lg bg-fog">
               <img src={img} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              <span className="absolute bottom-4 left-4 rounded bg-paper px-4 py-2 font-display text-lg font-semibold">{n}</span>
+              <span className="absolute bottom-2 left-2 rounded bg-paper px-2 py-1 font-display text-sm font-semibold sm:bottom-4 sm:left-4 sm:px-4 sm:py-2 sm:text-lg">{n}</span>
             </Link>
           ))}
         </div>
