@@ -151,5 +151,19 @@ create policy "admin upload product images" on storage.objects for insert with c
 create policy "admin update product images" on storage.objects for update using (bucket_id = 'product-images' and is_admin());
 create policy "admin delete product images" on storage.objects for delete using (bucket_id = 'product-images' and is_admin());
 
+-- ---------- API grants ----------
+-- Tables created by the SQL editor role (postgres) do NOT inherit the grants that
+-- dashboard-created tables get, so grant them explicitly. RLS still restricts rows.
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated, service_role;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+-- trigger-only functions should not be callable through the API
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.protect_role() from public, anon, authenticated;
+alter function public.protect_role() set search_path = public;
+
 -- ---------- after you register on the site, make yourself admin (run with YOUR email): ----------
 -- update profiles set role='admin' where id = (select id from auth.users where email = 'you@example.com');
