@@ -41,8 +41,19 @@ export default function Product() {
   return (
     <div className="wrap py-10">
       <div className="grid gap-10 md:grid-cols-2">
-        <div className="grid gap-3">
-          {gallery.map((i) => <img key={i.url} src={i.url} alt={`${p.name} ${color}`} className="w-full rounded-lg bg-fog" />)}
+        <div>
+          <img src={gallery[0]?.url} alt={`${p.name} ${color}`} className="aspect-[3/4] w-full rounded-lg bg-fog object-cover" />
+          {p.images.length > 1 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {p.images.map((i) => (
+                <button key={i.url} type="button" title={i.color} aria-label={`Colour ${i.color}`} aria-pressed={i.color === color}
+                  onClick={() => { setColor(i.color); setSize(''); setMsg('') }}
+                  className={`shrink-0 overflow-hidden rounded-md border-2 transition ${i.color === color ? 'border-ink' : 'border-transparent ring-1 ring-ink/15 hover:ring-ink/40'}`}>
+                  <img src={i.url} alt={i.color} className="h-20 w-16 object-cover sm:h-24 sm:w-20" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="md:sticky md:top-24 md:self-start">
           <p className="text-sm text-ink/50">{p.brand}</p>
@@ -50,7 +61,6 @@ export default function Product() {
             <button aria-label="Wishlist" className="mt-1 rounded-full border border-ink/20 px-3 py-1.5 text-lg" onClick={async () => { if (!(await toggle(p.id))) nav('/login?next=/product/' + p.slug) }}>{ids.includes(p.id) ? '♥' : '♡'}</button></div>
           <p className="mt-3 text-2xl"><b>{taka(p.price)}</b> {d > 0 && <><s className="ml-2 text-lg text-ink/40">{taka(p.original_price)}</s><span className="ml-2 rounded bg-volt px-2 py-0.5 text-sm font-bold">-{d}%</span></>}</p>
           <p className="mt-5 text-sm font-medium">Colour: {color}</p>
-          <div className="mt-2 flex gap-2">{colors.map(([c, h]) => <button key={c} title={c} onClick={() => { setColor(c); setSize('') }} className={`h-9 w-9 rounded-full border-2 ${c === color ? 'border-ink' : 'border-transparent ring-1 ring-ink/20'}`} style={{ background: h }} />)}</div>
           <div className="mt-6 flex items-center justify-between text-sm font-medium"><span>Size</span><button className="underline" onClick={() => setGuide(!guide)}>Size guide</button></div>
           <div className="mt-2 flex flex-wrap gap-2">{vs.map((v) => <button key={v.id} disabled={v.stock <= 0} onClick={() => setSize(v.size)} className={`min-w-14 rounded-md border px-3 py-2 text-sm disabled:text-ink/30 disabled:line-through ${v.size === size ? 'border-ink bg-ink text-white' : 'border-ink/20'}`}>{v.size}</button>)}</div>
           {guide && <div className="mt-3 rounded-lg bg-white p-4 text-sm">{p.category === 'kids'
