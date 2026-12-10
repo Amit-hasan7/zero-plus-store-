@@ -113,7 +113,7 @@ function Products() {
   const [f, setF] = useState({ name: '', brand: '', cat: '', sub: '', price: '', orig: '', desc: '', sizes: 'S,M,L,XL', color: '', hex: '#000000', stock: 5 })
   const [file, setFile] = useState(null)
   const [msg, setMsg] = useState('')
-  const load = () => supabase.from('products').select('id,slug,name,description,price,original_price,is_active,is_new,is_best,product_variants(id,size,color,stock)').order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
+  const load = () => supabase.from('products').select('id,slug,name,description,price,original_price,is_active,is_new,is_best,product_images(id,url,color,sort),product_variants(id,size,color,stock)').order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
   useEffect(() => { load(); supabase.from('brands').select('*').then(({ data }) => setBrands(data || [])); supabase.from('categories').select('*').then(({ data }) => setCats(data || [])); supabase.from('subcategories').select('*').then(({ data }) => setSubs(data || [])) }, [])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const create = async (e) => {
@@ -147,15 +147,26 @@ function Products() {
         <button className="btn w-full">Add</button>{msg && <p>{msg}</p>}
       </form>
       <div className="space-y-3 lg:col-span-2">
-        {rows.map((p) => (
-          <div key={p.id} className="rounded-lg bg-white p-4 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2"><b>{p.name}{!p.is_active && <i className="ml-2 font-normal text-ink/50">(hidden)</i>}</b><span>{taka(p.price)}</span>
-              <span className="flex gap-3"><button className="underline" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Close' : 'Edit'}</button>
-                <button className="underline" onClick={() => upd('products', p.id, { is_active: !p.is_active })}>{p.is_active ? 'Hide' : 'Show'}</button>
-                <button className="text-red-600 underline" onClick={() => remove(p)}>Delete</button></span></div>
-            <div className="mt-2 flex flex-wrap gap-2">{p.product_variants.map((v) => <label key={v.id} className="flex items-center gap-1 rounded border border-ink/10 px-2 py-1">{v.color} {v.size}<input type="number" min="0" className="w-14 border-b" defaultValue={v.stock} onBlur={(e) => Number(e.target.value) !== v.stock && upd('product_variants', v.id, { stock: Math.max(0, Number(e.target.value) || 0) })} /></label>)}</div>
-            {open === p.id && <><EditForm p={p} onSave={load} /><ColourForm productId={p.id} slug={p.slug} onDone={load} /></>}
-          </div>))}
+        {rows.map((p) => {
+          const images = [...(p.product_images || [])].sort((a, b) => a.sort - b.sort)
+          const cover = images[0]?.url || '/logo.jpg'
+          return (
+            <div key={p.id} className="rounded-lg bg-white p-4 text-sm">
+              <div className="flex gap-4">
+                <img src={cover} alt={p.name} className="h-24 w-20 shrink-0 rounded bg-fog object-cover" onError={(e) => { e.currentTarget.src = '/logo.jpg' }} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><b>{p.name}{!p.is_active && <i className="ml-2 font-normal text-ink/50">(hidden)</i>}</b><span>{taka(p.price)}</span>
+                    <span className="flex gap-3"><button className="underline" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Close' : 'Edit'}</button>
+                      <button className="underline" onClick={() => upd('products', p.id, { is_active: !p.is_active })}>{p.is_active ? 'Hide' : 'Show'}</button>
+                      <button className="text-red-600 underline" onClick={() => remove(p)}>Delete</button></span></div>
+                  <div className="mt-2 flex flex-wrap gap-2">{p.product_variants.map((v) => <label key={v.id} className="flex items-center gap-1 rounded border border-ink/10 px-2 py-1">{v.color} {v.size}<input type="number" min="0" className="w-14 border-b" defaultValue={v.stock} onBlur={(e) => Number(e.target.value) !== v.stock && upd('product_variants', v.id, { stock: Math.max(0, Number(e.target.value) || 0) })} /></label>)}</div>
+                  {images.length > 1 && <div className="mt-2 flex gap-1">{images.slice(1).map((i) => <img key={i.id} src={i.url} alt={i.color || ''} title={i.color || ''} className="h-10 w-9 rounded object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />)}</div>}
+                  {open === p.id && <><EditForm p={p} onSave={load} /><ColourForm productId={p.id} slug={p.slug} onDone={load} /></>}
+                </div>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
