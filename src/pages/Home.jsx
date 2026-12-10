@@ -10,7 +10,8 @@ export default function Home() {
   const [banners, setBanners] = useState([])
   useEffect(() => { getBanners().then(setBanners) }, [])
   const fresh = products?.filter((p) => p.is_new).slice(0, 4) || []
-  const best = products?.filter((p) => p.is_best).slice(0, 4) || []
+  const freshIds = new Set(fresh.map((p) => p.id))
+  const best = products?.filter((p) => p.is_best && !freshIds.has(p.id)).slice(0, 4) || []
   return (
     <>
       <section className="bg-ink text-white">
