@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useProducts } from '../lib/useProducts'
 import { getBanners } from '../lib/api'
 
-const tiles = [['Men', 'men', '/products/shirt-cream.jpg'], ['Women', 'women', '/products/pants-mint.jpg'], ['Kids', 'kids', '/products/kfrock-sage.jpg']]
+const tiles = [['Men', 'men', '/covers/male.jpg'], ['Women', 'women', '/covers/female.jpg'], ['Kids', 'kids', '/products/kfrock-sage.jpg']]
 export default function Home() {
   const { products, error } = useProducts()
   const [banners, setBanners] = useState([])
