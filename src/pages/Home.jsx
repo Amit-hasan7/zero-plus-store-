@@ -20,10 +20,12 @@ export default function Home() {
             <p className="mt-5 max-w-md text-white/70">Shirts, kurtis, jackets and kids wear — picked for fit, fabric and everyday life.</p>
             <div className="mt-8 flex gap-3"><Link to="/shop" className="btn-volt">Shop all</Link><Link to="/shop?sort=new" className="btn border border-white/40 bg-transparent hover:bg-white/10">New arrivals</Link></div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {['/products/jacket-sky.jpg', '/products/tunic-purple.jpg', '/products/shirt-olive.jpg'].map((s, i) => (
-              <img key={s} src={s} alt="" className={`aspect-[3/4] w-full rounded-lg object-cover ${i === 1 ? 'mt-8' : ''}`} />
-            ))}
+          <div className="relative flex items-center justify-center">
+            <div aria-hidden="true" className="absolute h-56 w-72 rounded-full bg-volt/20 blur-3xl sm:h-72 sm:w-96" />
+            <div className="relative w-full text-center">
+              <img src="/banar/zeroplus-logo-transparent-for-dark-bg.png" alt="Zero Plus" className="mx-auto w-full max-w-xl object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]" />
+              <p className="mt-4 text-[11px] uppercase tracking-[0.35em] text-white/50">Gournadi · Barishal · Bangladesh</p>
+            </div>
           </div>
         </div>
       </section>
@@ -34,7 +36,7 @@ export default function Home() {
         </section>)}
 
       <section className="wrap mt-14">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-3">
           {tiles.map(([n, c, img]) => (
             <Link key={c} to={`/shop?cat=${c}`} className="group relative aspect-[4/5] overflow-hidden rounded-lg bg-fog">
               <img src={img} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
